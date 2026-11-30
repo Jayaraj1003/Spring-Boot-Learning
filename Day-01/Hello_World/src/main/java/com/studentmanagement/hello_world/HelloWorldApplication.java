@@ -13,12 +13,14 @@ public class HelloWorldApplication {
         ApplicationContext context = SpringApplication.run(HelloWorldApplication.class, args);
         Student student = (Student) context.getBean("student");
         student.show();
-
+// --------------------bean scope--------------------------------------------------------------------------------------
         Student student1 = (Student) context.getBean("student");
         student.age =25;
         student1.show();
         System.out.println(student.age + " : " + student1.age);
 
+// --------------------Autowire scope--------------------------------------------------------------------------------------
+        student.writeExam();
     }
 
 }
