@@ -4,6 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 
+import java.sql.SQLOutput;
+
 @SpringBootApplication
 public class HelloWorldApplication {
 
@@ -11,6 +13,11 @@ public class HelloWorldApplication {
         ApplicationContext context = SpringApplication.run(HelloWorldApplication.class, args);
         Student student = (Student) context.getBean("student");
         student.show();
+
+        Student student1 = (Student) context.getBean("student");
+        student.age =25;
+        student1.show();
+        System.out.println(student.age + " : " + student1.age);
 
     }
 
