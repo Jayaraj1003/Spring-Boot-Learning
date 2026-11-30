@@ -19,7 +19,7 @@ public class Student {
         this.pen = pen;
     }
 
-    @Autowired
+    @Autowired  // Field Injection
     private Pen pen;
 
     void show(){
