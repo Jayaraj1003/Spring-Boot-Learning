@@ -1,35 +1,54 @@
-name: SonarQube
+
+name: Spring Boot Code Verification
+
 on:
   push:
     branches:
-      - main
+      - implementation-work
+
   pull_request:
-    types: [opened, synchronize, reopened]
+    branches:
+      - main
+
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Build and analyze
-    runs-on: windows-latest
-    permissions:
-      contents: read
-      id-token: write
+  build-and-test:
+    name: Build and Test Spring Boot Projects
+    runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
-      # This step should build, test and generate coverage reports
-      # - name: Build and test
-      #   run: <build + test + generate coverage reports>
-      - name: Cache SonarQube packages
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
-          restore-keys: ${{ runner.os }}-sonar
-      - uses: SonarSource/sonarqube-auth-action@v1.2
-        id: auth
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
-        with:
-          args: >
-            -Dsonar.organization=jayaraj1003
-            -Dsonar.projectKey=Jayaraj1003_Spring-Boot-Learning
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Verify All Maven Projects
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -d '' poms < <(
+            find . -name pom.xml -not -path '*/target/*' -print0
+          )
+
+          if [ ${#poms[@]} -eq 0 ]; then
+            echo "No Maven projects found!"
+            exit 1
+          fi
+
+          for pom in "${poms[@]}"; do
+            project_dir=$(dirname "$pom")
+            echo "Verifying: $project_dir"
+
+            (
+              cd "$project_dir"
+              mvn --batch-mode --no-transfer-progress clean verify
+            )
+          done
