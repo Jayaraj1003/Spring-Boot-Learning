@@ -1,0 +1,54 @@
+
+name: Spring Boot Code Verification
+
+on:
+  push:
+    branches:
+      - implementation-work
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and Test Spring Boot Projects
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Verify All Maven Projects
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -d '' poms < <(
+            find . -name pom.xml -not -path '*/target/*' -print0
+          )
+
+          if [ ${#poms[@]} -eq 0 ]; then
+            echo "No Maven projects found!"
+            exit 1
+          fi
+
+          for pom in "${poms[@]}"; do
+            project_dir=$(dirname "$pom")
+            echo "Verifying: $project_dir"
+
+            (
+              cd "$project_dir"
+              mvn --batch-mode --no-transfer-progress clean verify
+            )
+          done
